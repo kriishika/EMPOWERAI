@@ -10,9 +10,9 @@ class HealthCoachAgent:
         """Initialize the Health Coach Agent with AWS Bedrock connection"""
         # TODO: Replace with your AWS credentials
         self.session = boto3.Session(
-            aws_access_key_id='ASIA2GDNJOFGMIAHUNQO',  # Replace with your key
-            aws_secret_access_key='T6sjqn0Uo5ONCZ/Z2h0oqkAx5j1CgSIcGyvM5htf',  # Replace with your secret
-            aws_session_token="IQoJb3JpZ2luX2VjEE8aDmFwLXNvdXRoZWFzdC0xIkcwRQIhAM8xerA8HYd2gJ0YEQoQchK1ciqAMbngZ3StXRjOEaGRAiA0rXF4gJog3jbyrNqCDT9GvdA2aaUDy7QxSlpEENCAKiqWAwi4//////////8BEAAaDDcwMDMwODg3NzY0NCIM50cJpYelTYslRK0SKuoC6O960g+s6Az+xdjSZ4JFEnyVsnS63PU+LSTOMehjmNC4aypGnOa/0wx6JmhsToBPgf9JcKdy1syLBlJDYlMiJ6MK7g8KCAQ0LQPqFpq3ftvIlWP3W9Ar6jBZ7r+igLU3DB0o+gogB70EfL9ytjdQV715kJvJd9ZSzh+GTUDnW07Clj2Z6pYODelUtb4vJSRbLDo7IUO/G63+Oi1spDftWeMPSCJ/513njpV63WhBhaQSCwCYb1QRshwTIwoWijM2TVnz+i1+PHLs3fP2Haf7d5biA/pIw3ToE9ZaWxAuVjnS9K48cN/7vsf7tLeAoPYOV233xKgVsLFGGLrYrKMYEgrlQegQWufjQ40feJl2/xQic1fWDqvjrDHrcROwq5XWzoELhpQbK+EGEdKkKbgyr/hAZElWwdflnAxlZ4+qS/E3b9LjonbeU+0xWCo1hPzwallFneAXLDV6a8JBXdXeT+i3BfdWg0mHH3QwtvP5xQY6pgE/12Z++KnB41E5DxVJUtLnQvXRrTus77lSd5PZ3Xc0KW/8sWCR3NZe7TB9u6t46+STHOpRUMols6kKeWC4L66AdjNypgutTFfouiv98Afis427h1HwtYUnQf+qJVk45r5qzUe37TtHXlq1TzJGOPBwf1qzuYAM9oF9XnzvvCe30OOtKpECiaSxuaLneDJ6teR+YvR3nqOufAMLhCXvXoVpkPlhnBvr"  # Replace with your session token
+            aws_access_key_id='',  # Replace with your key
+            aws_secret_access_key='',  # Replace with your secret
+            aws_session_token=""  # Replace with your session token
         )
         
         # Initialize Bedrock client
@@ -363,4 +363,5 @@ if __name__ == "__main__":
     print("✅ Daily check-in generated!")
     
     print("\nUser dashboard ready!")
+
     print("🎯 All core features are working!")
