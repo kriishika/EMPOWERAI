@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="utf-8" />
+ <title>Policy & Enforcement Sandbox</title>
+ <meta name="viewport" content="width=device-width,initial-scale=1" />
+ <style>
+   :root {
+     --bg: #0b1220;
+     --panel: #121a2b;
+     --muted: #2a3654;
+     --text: #e6ecff;
+     --subtext: #a9b3cf;
+     --accent: #7ca7ff;
+     --success: #47d18c;
+     --warn: #ffd166;
+     --danger: #ff6b6b;
+     --card-radius: 14px;
+   }
+   * { box-sizing: border-box; }
+   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+   a { color: var(--accent); text-decoration: none; }
+   .container { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+   .header { display:flex; align-items:center; justify-content:space-between; margin-bottom: 20px; }
+   .title { font-size: 24px; font-weight: 700; letter-spacing: 0.2px; }
+   .row { display:grid; grid-template-columns: 1fr; gap: 16px; }
+   @media (min-width: 900px){ .row { grid-template-columns: 1fr 1fr; } }
+   .card { background: linear-gradient(180deg, #0f1730, #0d1427 35%, #0d1427); border: 1px solid #1b2740; border-radius: var(--card-radius); padding: 16px; box-shadow: 0 6px 18px rgba(3,6,16,0.6); }
+   .card h3 { margin: 0 0 8px; font-size: 18px; }
+   .muted { color: var(--subtext); font-size: 14px; }
+   .divider { height:1px; background: #1d2945; margin: 12px 0; border-radius: 999px; }
+   .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+   .input { width:100%; background:#0f1730; border:1px solid #243154; color:var(--text); border-radius:10px; padding:10px 12px; }
+   .btn { background:#122144; color:#e2ebff; border:1px solid #20335c; border-radius:10px; padding:10px 12px; cursor:pointer; }
+   .btn:hover { background:#172a57; }
+   .pill { display:inline-flex; align-items:center; gap:8px; background:#0e1a33; border:1px solid #243154; border-radius:999px; padding:6px 10px; color:#b9c5e5; font-size:12px; }
+   .stat { background:#0f1730; border:1px solid #22315a; border-radius:10px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; }
+   .codebox { white-space:pre-wrap; background:#0c1324; border:1px solid #1e2a48; border-radius:12px; padding:12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 12.5px; }
+   .badge { font-size:12px; color:#0b1220; background:var(--success); border-radius:6px; padding:3px 8px; font-weight:700; }
+   .tabbar { display:flex; gap:8px; margin-bottom:8px; }
+   .tab { padding:8px 10px; background:#0e1a33; border:1px solid #243154; border-radius:9px; cursor:pointer; color:#b9c5e5; font-size: 13px; }
+   .tab.active { color:#fff; border-color:#5573b8; background:#162653; }
+   .hide { display:none; }
+   .footer { margin-top: 18px; color:#90a1c6; font-size:12px; }
+ </style>
+</head>
+<body>
+ <div class="container">
+   <div class="header">
+     <div class="title">Policy & Enforcement Sandbox</div>
+     <div><a href="./web_interface.html">← Back to main dashboard</a></div>
+   </div>
+
+
+   <div class="tabbar">
+     <button class="tab active" id="tab-policy" onclick="showTab('policy')">📊 Policy Simulation</button>
+     <button class="tab" id="tab-roleplay" onclick="showTab('roleplay')">🎭 Conversation Role-play</button>
+   </div>
+
+
+   <div class="row" id="policy-tab">
+     <div class="card">
+       <h3>Assumptions</h3>
+       <div class="muted">Evidence-informed baseline market shares and substitution patterns. Adjust via dropdowns and re-run.</div>
+       <div class="divider"></div>
+       <div class="grid">
+         <div class="stat"><span>Disposables</span><span class="pill">35%</span></div>
+         <div class="stat"><span>Refillables</span><span class="pill">20%</span></div>
+         <div class="stat"><span>Combustible</span><span class="pill">45%</span></div>
+         <div class="stat"><span>Quit outflow (varies)</span><span class="pill">policy-dependent</span></div>
+       </div>
+       <div class="divider"></div>
+       <div class="grid">
+         <label>Policy
+           <select id="policy" class="input">
+             <option value="ban_disposable">Ban disposables</option>
+             <option value="ban_flavors">Ban flavors (all vapes)</option>
+             <option value="none">No change (baseline)</option>
+           </select>
+         </label>
+         <label>Enforcement
+           <select id="enf" class="input">
+             <option value="weak">Weak</option>
+             <option value="medium" selected>Medium</option>
+             <option value="strong">Strong</option>
+           </select>
+         </label>
+       </div>
+       <div style="margin-top:10px; display:flex; gap:8px;">
+         <button class="btn" onclick="runSim()">Run simulation</button>
+         <span class="badge" id="statusBadge">ready</span>
+       </div>
+     </div>
+
+
+     <div class="card">
+       <h3>Results</h3>
+       <div class="muted">Projected market shares and quit fraction after policy shock (normalized).</div>
+       <div class="divider"></div>
+       <div id="resultStats" class="grid">
+         <div class="stat"><span>Disposables</span><span id="rDisp" class="pill">—</span></div>
+         <div class="stat"><span>Refillables</span><span id="rRef" class="pill">—</span></div>
+         <div class="stat"><span>Combustible</span><span id="rCig" class="pill">—</span></div>
+         <div class="stat"><span>Quit (outflow)</span><span id="rQuit" class="pill">—</span></div>
+       </div>
+       <div class="divider"></div>
+       <div class="codebox" id="jsonBox">Run the simulation to see JSON output here.</div>
+     </div>
+   </div>
+
+
+   <div class="row hide" id="roleplay-tab">
+     <div class="card">
+       <h3>Choose scenario</h3>
+       <div class="grid">
+         <label>Scenario
+           <select id="rpScenario" class="input">
+             <option value="peer_pressure">Peer Pressure at School</option>
+             <option value="family_discussion">Parent–Child Discussion</option>
+             <option value="teacher_intervention">Teacher Intervention</option>
+           </select>
+         </label>
+       </div>
+       <div style="margin-top:10px;">
+         <button class="btn" onclick="runRoleplay()">Run role-play</button>
+       </div>
+     </div>
+     <div class="card">
+       <h3>Dialogue</h3>
+       <div id="rpOut" class="codebox">Choose a scenario and run the role-play.</div>
+     </div>
+   </div>
+
+
+   <div class="footer">
+     Tip: This page is fully offline. If you later want Bedrock narratives, we can point these UI controls to a tiny API.
+   </div>
+ </div>
+
+
+ <script>
+   // --------------------------
+   // Tabs
+   // --------------------------
+   function showTab(which) {
+     document.getElementById('tab-policy').classList.toggle('active', which==='policy');
+     document.getElementById('tab-roleplay').classList.toggle('active', which==='roleplay');
+     document.getElementById('policy-tab').classList.toggle('hide', which!=='policy');
+     document.getElementById('roleplay-tab').classList.toggle('hide', which!=='roleplay');
+   }
+
+
+   // --------------------------
+   // Policy simulator (pure JS; same logic we used before)
+   // --------------------------
+   const BASE = {
+     market: { disposable: 0.35, refill: 0.20, cig: 0.45 },
+     elasticity: { disposable: 1.10, refill: 0.60, cig: 0.40 },
+     cross: {
+       ban_disposable: { refill: 0.65, cig: 0.25, quit: 0.10 },
+       ban_refill:     { disposable: 0.75, cig: 0.10, quit: 0.15 },
+       ban_flavors:    { cig: 0.35, refill: 0.25, quit: 0.40 }
+     },
+     leakage: { weak: 0.30, medium: 0.15, strong: 0.05 }
+   };
+
+
+   function normalize(sh) {
+     const s = Math.max(1e-9, sh.disposable + sh.refill + sh.cig);
+     return { disposable: sh.disposable/s, refill: sh.refill/s, cig: sh.cig/s };
+   }
+
+
+   function availability(banned, enf) {
+     if (!banned) return 1.0;
+     return BASE.leakage[enf] ?? 0.15; // remaining availability after enforcement
+   }
+
+
+   function runSim() {
+     const pol = document.getElementById('policy').value;
+     const enf = document.getElementById('enf').value;
+     document.getElementById('statusBadge').textContent = 'running…';
+
+
+     let sh = { ...BASE.market };
+     let quit = 0;
+
+
+     // Apply ban on disposables?
+     if (pol === 'ban_disposable') {
+       const av = availability(true, enf);
+       const shock = (1.0 - av) * BASE.elasticity.disposable;
+       const reduction = sh.disposable * shock;
+       sh.disposable -= reduction;
+       const route = BASE.cross.ban_disposable;
+       sh.refill += reduction * (route.refill || 0);
+       sh.cig    += reduction * (route.cig || 0);
+       quit      += reduction * (route.quit || 0);
+     }
+
+
+     // Apply comprehensive flavor ban (hits both vape categories)
+     if (pol === 'ban_flavors') {
+       const flavAv = availability(true, enf);
+       for (const vcat of ['disposable','refill']) {
+         const shock = (1.0 - flavAv) * BASE.elasticity[vcat];
+         const reduction = sh[vcat] * shock;
+         sh[vcat] -= reduction;
+         const route = BASE.cross.ban_flavors;
+         if (vcat === 'disposable') {
+           sh.refill += reduction * (route.refill || 0);
+         } else {
+           // from refill: shove some into cig per same route logic
+           sh.refill += 0; // already reduced
+         }
+         sh.cig += reduction * (route.cig || 0);
+         quit   += reduction * (route.quit || 0);
+       }
+     }
+
+
+     // Normalize and display
+     sh = normalize(sh);
+     const out = {
+       inputs: { policy: pol, enforcement: enf },
+       outputs: {
+         market_shares: {
+           disposable_vape: roundPct(sh.disposable),
+           refillable_vape: roundPct(sh.refill),
+           combustible_cig: roundPct(sh.cig)
+         },
+         quit_fraction: roundPctRaw(quit)
+       },
+       timestamp: new Date().toISOString()
+     };
+
+
+     document.getElementById('rDisp').textContent = out.outputs.market_shares.disposable_vape;
+     document.getElementById('rRef').textContent  = out.outputs.market_shares.refillable_vape;
+     document.getElementById('rCig').textContent  = out.outputs.market_shares.combustible_cig;
+     document.getElementById('rQuit').textContent = out.outputs.quit_fraction;
+     document.getElementById('jsonBox').textContent = JSON.stringify(out, null, 2);
+     document.getElementById('statusBadge').textContent = 'done';
+   }
+
+
+   function roundPct(x){ return (x*100).toFixed(1) + '%'; }
+   function roundPctRaw(x){ return Math.max(0, Math.min(1, x))*100 < 0.05 ? '0.0%' : (Math.max(0, Math.min(1, x))*100).toFixed(1) + '%'; }
+
+
+   // --------------------------
+   // Role-play (static, offline)
+   // --------------------------
+   const ROLEPLAY = {
+     peer_pressure:
+`Friend: Hey, I got a new vape. You want to try it?
+You: No thanks, I'm good. I don't vape.
+Friend: C'mon, just one puff.
+You: I’m working on my fitness and don’t want nicotine messing that up.
+Friend: Fair enough. Respect.`,
+     family_discussion:
+`Parent: I found a vape pen in your room. Can we talk?
+Child: I tried it once—my friends were doing it.
+Parent: Thanks for being honest. It can hurt your lungs and make stress worse.
+Child: I didn’t realize. I won’t do it again.
+Parent: I’m here for you. Let’s find better stress tools.`,
+     teacher_intervention:
+`Teacher: I saw you with a vape by the gym. What’s going on?
+Student: I tried it because everyone else was.
+Teacher: I get the pressure, but it harms health and breaks school rules.
+Student: I understand. I won’t do it again.
+Teacher: Let’s connect you with the counselor for support.`
+   };
+
+
+   function runRoleplay() {
+     const key = document.getElementById('rpScenario').value;
+     document.getElementById('rpOut').textContent = ROLEPLAY[key] || 'Unavailable.';
+   }
+
+
+   // init
+   showTab('policy');
+ </script>
+</body>
+</html>

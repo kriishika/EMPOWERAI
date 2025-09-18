@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Coach & Quit Support Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+       
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+       
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+       
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+       
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+       
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+       
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+       
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+       
+        .card:hover {
+            transform: translateY(-5px);
+        }
+       
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+       
+        .card-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+       
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4c51bf;
+        }
+       
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+       
+        .stat-label {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+       
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+       
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+       
+        .input-group {
+            margin-bottom: 20px;
+        }
+       
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+       
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+       
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #4c51bf;
+        }
+       
+        .btn {
+            background: linear-gradient(135deg, #4c51bf, #667eea);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+       
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 81, 191, 0.4);
+        }
+       
+        .btn-secondary {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+       
+        .btn-danger {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+       
+        .achievement {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin: 5px;
+            display: inline-block;
+        }
+       
+        .craving-log {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+       
+        .craving-entry {
+            padding: 10px;
+            border-left: 4px solid #4c51bf;
+            margin-bottom: 10px;
+            background: #f7fafc;
+            border-radius: 0 8px 8px 0;
+        }
+       
+        .exercise-card {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+       
+        .exercise-card:hover {
+            transform: scale(1.02);
+        }
+       
+        .hidden {
+            display: none;
+        }
+       
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+       
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+       
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+       
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            position: relative;
+        }
+       
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #718096;
+        }
+       
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+           
+            .header h1 {
+                font-size: 2rem;
+            }
+           
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Health Coach & Quit Support Agent</h1>
+            <p>Your AI-powered companion for vaping cessation</p>
+        </div>
+       
+        <!-- User Setup Modal -->
+        <div id="setupModal" class="modal" style="display: block;">
+            <div class="modal-content">
+                <h2 style="margin-bottom: 20px; color: #4c51bf;">Let's Get Started! 🎯</h2>
+                <div class="input-group">
+                    <label>How many times do you vape per day?</label>
+                    <input type="text" id="dailyFrequency" placeholder="e.g., 15-20 times">
+                </div>
+                <div class="input-group">
+                    <label>How many years have you been vaping?</label>
+                    <input type="number" id="yearsVaping" placeholder="e.g., 3">
+                </div>
+                <div class="input-group">
+                    <label>What are your main triggers?</label>
+                    <textarea id="triggers" placeholder="e.g., stress, social situations, after meals"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Previous quit attempts?</label>
+                    <input type="text" id="previousAttempts" placeholder="e.g., 2 failed attempts">
+                </div>
+                <div class="input-group">
+                    <label>Motivation Level</label>
+                    <select id="motivationLevel">
+                        <option value="low">Low</option>
+                        <option value="moderate">Moderate</option>
+                        <option value="high" selected>High</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>How much do you spend on vaping per day? ($)</label>
+                    <input type="number" id="dailyCost" placeholder="15" value="15">
+                </div>
+                <button class="btn" onclick="setupUser()">Create My Quit Plan! 🚀</button>
+            </div>
+        </div>
+       
+        <!-- Main Dashboard -->
+        <div id="mainDashboard" class="hidden">
+            <div class="dashboard">
+                <!-- Current Streak Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🔥</div>
+                        <div class="card-title">Current Streak</div>
+                    </div>
+                    <div class="stat-value" id="currentStreakDays">0</div>
+                    <div class="stat-label">Days smoke-free</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="streakProgress" style="width: 30%"></div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="updateStreak()">Update My Progress</button>
+                </div>
+               
+                <!-- Money Saved Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">💰</div>
+                        <div class="card-title">Money Saved</div>
+                    </div>
+                    <div class="stat-value" id="moneySaved">$0</div>
+                    <div class="stat-label">Total savings</div>
+                    <div style="margin-top: 15px; font-size: 0.9rem; color: #718096;">
+                        That's <span id="daysSaved">0</span> days worth of vaping costs!
+                    </div>
+                </div>
+               
+                <!-- Achievements Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🏆</div>
+                        <div class="card-title">Achievements</div>
+                    </div>
+                    <div id="achievements">
+                        <div class="achievement">Getting Started! 🌱</div>
+                    </div>
+                </div>
+            </div>
+           
+            <!-- Craving Logger -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <div class="card-icon">📝</div>
+                    <div class="card-title">Log a Craving</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div class="input-group">
+                        <label>Intensity (1-10)</label>
+                        <input type="range" id="cravingIntensity" min="1" max="10" value="5" oninput="updateIntensityLabel()">
+                        <div style="text-align: center; font-weight: bold;" id="intensityLabel">5</div>
+                    </div>
+                    <div class="input-group">
+                        <label>Trigger</label>
+                        <select id="cravingTrigger">
+                            <option value="stress">Stress</option>
+                            <option value="social">Social situation</option>
+                            <option value="after_meal">After meal</option>
+                            <option value="boredom">Boredom</option>
+                            <option value="anxiety">Anxiety</option>
+                            <option value="work">Work pressure</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Current Mood</label>
+                        <select id="currentMood">
+                            <option value="calm">Calm</option>
+                            <option value="anxious">Anxious</option>
+                            <option value="stressed">Stressed</option>
+                            <option value="happy">Happy</option>
+                            <option value="sad">Sad</option>
+                            <option value="frustrated">Frustrated</option>
+                            <option value="bored">Bored</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Location (optional)</label>
+                    <input type="text" id="cravingLocation" placeholder="e.g., office, home, car">
+                </div>
+                <button class="btn" onclick="logCraving()">Log Craving & Get Support 💪</button>
+                <div id="cravingResponse" style="margin-top: 15px;"></div>
+            </div>
+           
+            <!-- CBT Exercises -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <div class="card-icon">🧘</div>
+                    <div class="card-title">CBT Exercises</div>
+                </div>
+                <div id="exercisesList">
+                    <div class="exercise-card" onclick="startExercise('breathing')">
+                        <h3>🫁 4-7-8 Breathing Exercise</h3>
+                        <p>Deep breathing to manage cravings (2 mins)</p>
+                    </div>
+                    <div class="exercise-card" onclick="startExercise('thought_challenge')">
+                        <h3>🧠 Challenge Negative Thoughts</h3>
+                        <p>Identify and reframe triggering thoughts (5 mins)</p>
+                    </div>
+                    <div class="exercise-card" onclick="startExercise('urge_surfing')">
+                        <h3>🏄 Urge Surfing</h3>
+                        <p>Ride out cravings without acting (3 mins)</p>
+                    </div>
+                    <div class="exercise-card" onclick="startExercise('grounding')">
+                        <h3>🌍 5-4-3-2-1 Grounding</h3>
+                        <p>Mindfulness technique to redirect attention (3 mins)</p>
+                    </div>
+                </div>
+            </div>
+           
+            <!-- Daily Check-in -->
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <div class="card-icon">📅</div>
+                    <div class="card-title">Daily Check-in</div>
+                </div>
+                <div id="dailyMessage">
+                    <p>Click below to get your personalized daily check-in message!</p>
+                </div>
+                <button class="btn btn-secondary" onclick="getDailyCheckin()">Get Today's Check-in 🌅</button>
+            </div>
+           
+            <!-- Recent Cravings -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">Craving Patterns</div>
+                </div>
+                <div id="cravingPatterns">
+                    <p>Log a few cravings to see your patterns and get personalized insights!</p>
+                </div>
+                <div class="craving-log" id="recentCravings"></div>
+                <button class="btn" onclick="analyzeCravings()" style="margin-top: 15px;">Analyze My Patterns 📈</button>
+            </div>
+        </div>
+       
+        <!-- Exercise Modal -->
+        <div id="exerciseModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeExercise()">&times;</span>
+                <h2 id="exerciseTitle">Exercise</h2>
+                <div id="exerciseContent"></div>
+                <div style="margin-top: 20px;">
+                    <button class="btn" onclick="completeExercise()">Mark Complete ✅</button>
+                    <button class="btn" onclick="closeExercise()" style="background: #718096;">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+    <script>
+        // Simulate the Health Coach Agent functionality
+        let userData = {
+            userId: 'demo_user_' + Date.now(),
+            profile: {},
+            currentStreak: 0,
+            longestStreak: 0,
+            moneySaved: 0,
+            cravingLog: [],
+            achievements: ['Getting Started! 🌱']
+        };
+       
+        // CBT Exercises data
+        const cbtExercises = {
+            breathing: {
+                name: "4-7-8 Breathing Exercise",
+                content: `
+                    <h3>🫁 Deep Breathing for Craving Control</h3>
+                    <p><strong>Instructions:</strong></p>
+                    <ol>
+                        <li>Sit comfortably and close your eyes</li>
+                        <li>Inhale through your nose for 4 counts</li>
+                        <li>Hold your breath for 7 counts</li>
+                        <li>Exhale through your mouth for 8 counts</li>
+                        <li>Repeat 4 times</li>
+                    </ol>
+                    <p><strong>Why it works:</strong> This activates your parasympathetic nervous system, naturally reducing anxiety and cravings.</p>
+                    <div style="background: #e6fffa; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <strong>💡 Pro tip:</strong> Use this exercise whenever you feel a craving coming on. It only takes 2 minutes!
+                    </div>
+                `
+            },
+            thought_challenge: {
+                name: "Challenge Negative Thoughts",
+                content: `
+                    <h3>🧠 Reframe Your Thinking</h3>
+                    <p><strong>Follow these steps:</strong></p>
+                    <ol>
+                        <li><strong>Identify:</strong> What thought is triggering the craving?</li>
+                        <li><strong>Examine:</strong> Is this thought realistic or helpful?</li>
+                        <li><strong>Evidence:</strong> What evidence supports or contradicts this thought?</li>
+                        <li><strong>Reframe:</strong> Create a more balanced, realistic thought</li>
+                    </ol>
+                    <div style="background: #fff5f5; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                        <strong>Example:</strong><br>
+                        ❌ "I can't handle this stress without vaping"<br>
+                        ✅ "I feel stressed right now, but I have other coping tools I can use"
+                    </div>
+                    <p><strong>Remember:</strong> Thoughts are not facts. You have the power to choose different thoughts.</p>
+                `
+            },
+            urge_surfing: {
+                name: "Urge Surfing",
+                content: `
+                    <h3>🏄 Ride the Wave</h3>
+                    <p>Cravings are like waves - they build up, peak, and naturally subside. Here's how to surf them:</p>
+                    <ol>
+                        <li><strong>Notice:</strong> "I'm having a craving right now"</li>
+                        <li><strong>Observe:</strong> Where do you feel it in your body? How intense is it?</li>
+                        <li><strong>Breathe:</strong> Take slow, deep breaths</li>
+                        <li><strong>Wait:</strong> Don't fight it or give in - just wait and observe</li>
+                        <li><strong>Notice the change:</strong> Feel how it naturally peaks and then decreases</li>
+                    </ol>
+                    <div style="background: #f0fff4; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <strong>🌊 Remember:</strong> Most cravings last only 3-5 minutes. You can surf any wave!
+                    </div>
+                `
+            },
+            grounding: {
+                name: "5-4-3-2-1 Grounding",
+                content: `
+                    <h3>🌍 Ground Yourself in the Present</h3>
+                    <p>When cravings hit, use your senses to anchor yourself in the present moment:</p>
+                    <div style="font-size: 1.1rem; line-height: 2;">
+                        <div><strong>👀 5 things you can SEE</strong> (look around and name them)</div>
+                        <div><strong>👂 4 things you can HEAR</strong> (traffic, birds, air conditioning...)</div>
+                        <div><strong>✋ 3 things you can FEEL</strong> (your clothes, the chair, the temperature...)</div>
+                        <div><strong>👃 2 things you can SMELL</strong> (coffee, fresh air, hand soap...)</div>
+                        <div><strong>👅 1 thing you can TASTE</strong> (gum, water, or just your mouth...)</div>
+                    </div>
+                    <div style="background: #fffbf0; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <strong>✨ This works because:</strong> It interrupts the craving cycle by redirecting your attention to your immediate environment.
+                    </div>
+                `
+            }
+        };
+       
+        function setupUser() {
+            const profile = {
+                dailyFrequency: document.getElementById('dailyFrequency').value,
+                yearsVaping: document.getElementById('yearsVaping').value,
+                triggers: document.getElementById('triggers').value,
+                previousAttempts: document.getElementById('previousAttempts').value,
+                motivationLevel: document.getElementById('motivationLevel').value,
+                dailyCost: parseFloat(document.getElementById('dailyCost').value) || 15
+            };
+           
+            userData.profile = profile;
+           
+            // Hide setup modal, show dashboard
+            document.getElementById('setupModal').style.display = 'none';
+            document.getElementById('mainDashboard').classList.remove('hidden');
+           
+            // Show success message
+            showAlert('🎉 Welcome! Your personalized quit plan is ready. You\'ve got this!', 'success');
+           
+            // Initialize dashboard
+            updateDashboard();
+        }
+       
+        function updateIntensityLabel() {
+            const intensity = document.getElementById('cravingIntensity').value;
+            document.getElementById('intensityLabel').textContent = intensity;
+        }
+       
+        function logCraving() {
+            const intensity = parseInt(document.getElementById('cravingIntensity').value);
+            const trigger = document.getElementById('cravingTrigger').value;
+            const mood = document.getElementById('currentMood').value;
+            const location = document.getElementById('cravingLocation').value;
+           
+            const craving = {
+                timestamp: new Date().toISOString(),
+                intensity: intensity,
+                trigger: trigger,
+                mood: mood,
+                location: location,
+                id: Date.now()
+            };
+           
+            userData.cravingLog.push(craving);
+           
+            // Generate response based on intensity and trigger
+            let response = generateCravingResponse(intensity, trigger, mood);
+           
+            document.getElementById('cravingResponse').innerHTML = `
+                <div class="alert alert-success">
+                    <strong>Craving logged!</strong><br>
+                    ${response}
+                </div>
+            `;
+           
+            // Update recent cravings display
+            updateRecentCravings();
+           
+            // Clear form
+            document.getElementById('cravingLocation').value = '';
+           
+            // Suggest exercise based on intensity
+            if (intensity >= 7) {
+                setTimeout(() => {
+                    if (confirm('This seems like a strong craving. Would you like to try a quick breathing exercise?')) {
+                        startExercise('breathing');
+                    }
+                }, 2000);
+            }
+        }
+       
+        function generateCravingResponse(intensity, trigger, mood) {
+            let responses = [];
+           
+            if (intensity >= 8) {
+                responses.push("This is a strong craving, but you can handle it! 💪");
+                responses.push("Remember: cravings are temporary, but your quit goals are permanent.");
+            } else if (intensity >= 5) {
+                responses.push("You're experiencing a moderate craving - that's completely normal.");
+                responses.push("This feeling will pass. You're stronger than you think!");
+            } else {
+                responses.push("Great awareness! Catching cravings early makes them easier to manage.");
+            }
+           
+            // Trigger-specific advice
+            if (trigger === 'stress') {
+                responses.push("Try the 4-7-8 breathing exercise or take a 5-minute walk.");
+            } else if (trigger === 'social') {
+                responses.push("Social situations are tough! Keep your hands busy with water or gum.");
+            } else if (trigger === 'after_meal') {
+                responses.push("Post-meal cravings are common. Try brushing your teeth or chewing gum.");
+            } else if (trigger === 'boredom') {
+                responses.push("Boredom cravings mean your brain wants stimulation. Try a quick puzzle or call a friend.");
+            }
+           
+            responses.push(`You've logged ${userData.cravingLog.length} cravings - awareness is the first step to control! 📊`);
+           
+            return responses.join(' ');
+        }
+       
+        function updateStreak() {
+            const hours = prompt("How many hours has it been since your last vape? (Enter 0 if you just vaped)");
+            if (hours !== null) {
+                const hoursNum = parseInt(hours) || 0;
+                userData.currentStreak = hoursNum;
+                if (hoursNum > userData.longestStreak) {
+                    userData.longestStreak = hoursNum;
+                }
+               
+                // Calculate money saved
+                const days = hoursNum / 24;
+                userData.moneySaved = days * userData.profile.dailyCost;
+               
+                // Update achievements
+                updateAchievements(hoursNum);
+               
+                updateDashboard();
+               
+                if (hoursNum > 0) {
+                    showAlert(`🎉 Amazing! You're ${Math.floor(hoursNum / 24)} days and ${hoursNum % 24} hours vape-free!`, 'success');
+                }
+            }
+        }
+       
+        function updateAchievements(hours) {
+            const newAchievements = ['Getting Started! 🌱'];
+           
+            if (hours >= 24) newAchievements.push('24 Hours Vape-Free! 🎉');
+            if (hours >= 72) newAchievements.push('3 Days - Nicotine Clearing! 💪');
+            if (hours >= 168) newAchievements.push('1 Week - Taste Improving! 👃');
+            if (hours >= 336) newAchievements.push('2 Weeks - Circulation Better! ❤️');
+            if (hours >= 720) newAchievements.push('30 Days - Major Milestone! 🏆');
+            if (hours >= 2160) newAchievements.push('3 Months - Lung Function Up! 🫁');
+           
+            userData.achievements = newAchievements;
+        }
+       
+        function updateDashboard() {
+            // Update streak display
+            const days = Math.floor(userData.currentStreak / 24);
+            const hours = userData.currentStreak % 24;
+            document.getElementById('currentStreakDays').textContent = `${days}d ${hours}h`;
+           
+            // Update money saved
+            document.getElementById('moneySaved').textContent = `${userData.moneySaved.toFixed(2)}`;
+            document.getElementById('daysSaved').textContent = Math.floor(userData.moneySaved / userData.profile.dailyCost);
+           
+            // Update progress bar (30 days = 100%)
+            const progressPercent = Math.min((userData.currentStreak / (30 * 24)) * 100, 100);
+            document.getElementById('streakProgress').style.width = progressPercent + '%';
+           
+            // Update achievements
+            const achievementsDiv = document.getElementById('achievements');
+            achievementsDiv.innerHTML = userData.achievements.map(achievement =>
+                `<div class="achievement">${achievement}</div>`
+            ).join('');
+        }
+       
+        function updateRecentCravings() {
+            const recentDiv = document.getElementById('recentCravings');
+            const recent = userData.cravingLog.slice(-5).reverse();
+           
+            if (recent.length === 0) {
+                recentDiv.innerHTML = '<p>No cravings logged yet. Great job!</p>';
+                return;
+            }
+           
+            recentDiv.innerHTML = recent.map(craving => `
+                <div class="craving-entry">
+                    <strong>Intensity: ${craving.intensity}/10</strong> - ${craving.trigger}<br>
+                    <small>Mood: ${craving.mood} | ${new Date(craving.timestamp).toLocaleString()}</small>
+                    ${craving.location ? `<br><small>Location: ${craving.location}</small>` : ''}
+                </div>
+            `).join('');
+        }
+       
+        function startExercise(exerciseType) {
+            const exercise = cbtExercises[exerciseType];
+            document.getElementById('exerciseTitle').textContent = exercise.name;
+            document.getElementById('exerciseContent').innerHTML = exercise.content;
+            document.getElementById('exerciseModal').style.display = 'block';
+        }
+       
+        function closeExercise() {
+            document.getElementById('exerciseModal').style.display = 'none';
+        }
+       
+        function completeExercise() {
+            showAlert('🎉 Great job completing the exercise! You\'re building strong coping skills.', 'success');
+            closeExercise();
+        }
+       
+        function getDailyCheckin() {
+            const messages = [
+                `🌅 Good morning! You're ${Math.floor(userData.currentStreak / 24)} days into your quit journey. Every moment counts!`,
+                `💪 You've saved ${userData.moneySaved.toFixed(2)} so far. Think of what you could do with that money!`,
+                `🧠 Remember: cravings are just thoughts. They can't hurt you and they will pass.`,
+                `🎯 Today's focus: Notice your triggers without judgment. Awareness is power.`,
+                `🌟 You chose to quit for important reasons. Keep those reasons close to your heart today.`
+            ];
+           
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+           
+            document.getElementById('dailyMessage').innerHTML = `
+                <div class="alert alert-success">
+                    <h3>Today's Check-in</h3>
+                    <p>${randomMessage}</p>
+                    <p><strong>Reflection question:</strong> What's one thing you're grateful for in your quit journey today?</p>
+                </div>
+            `;
+        }
+       
+        function analyzeCravings() {
+            if (userData.cravingLog.length < 3) {
+                showAlert('Log a few more cravings to see detailed patterns and insights!', 'info');
+                return;
+            }
+           
+            // Simple pattern analysis
+            const triggers = {};
+            const moods = {};
+            let totalIntensity = 0;
+           
+            userData.cravingLog.forEach(craving => {
+                triggers[craving.trigger] = (triggers[craving.trigger] || 0) + 1;
+                moods[craving.mood] = (moods[craving.mood] || 0) + 1;
+                totalIntensity += craving.intensity;
+            });
+           
+            const topTrigger = Object.keys(triggers).reduce((a, b) =>
+                triggers[a] > triggers[b] ? a : b
+            );
+            const topMood = Object.keys(moods).reduce((a, b) =>
+                moods[a] > moods[b] ? a : b
+            );
+            const avgIntensity = (totalIntensity / userData.cravingLog.length).toFixed(1);
+           
+            document.getElementById('cravingPatterns').innerHTML = `
+                <div class="alert alert-success">
+                    <h3>📊 Your Craving Patterns</h3>
+                    <p><strong>Total cravings logged:</strong> ${userData.cravingLog.length}</p>
+                    <p><strong>Most common trigger:</strong> ${topTrigger.replace('_', ' ')}</p>
+                    <p><strong>Most common mood:</strong> ${topMood}</p>
+                    <p><strong>Average intensity:</strong> ${avgIntensity}/10</p>
+                    <hr>
+                    <p><strong>💡 Insights:</strong></p>
+                    <ul>
+                        <li>Focus on managing ${topTrigger.replace('_', ' ')} situations</li>
+                        <li>When feeling ${topMood}, try the grounding exercise</li>
+                        <li>Your average intensity suggests you're building good awareness!</li>
+                    </ul>
+                </div>
+            `;
+        }
+       
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = message;
+           
+            document.querySelector('.container').insertBefore(alertDiv, document.querySelector('.dashboard'));
+           
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+       
+        // Initialize intensity label
+        updateIntensityLabel();
+       
+        // Auto-update dashboard periodically
+        setInterval(updateDashboard, 60000); // Every minute
+    </script>
+</body>
+</html>

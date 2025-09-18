@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Vaping Prevention System - Live Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #48bb78;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .monitoring-icon { background: #48bb78; color: white; }
+        .alert-icon { background: #ed8936; color: white; }
+        .trend-icon { background: #4299e1; color: white; }
+        .action-icon { background: #9f7aea; color: white; }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .metric-label {
+            color: #718096;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .alert-item {
+            background: #fff5f5;
+            border-left: 4px solid #fc8181;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        .alert-item:hover {
+            background: #fed7d7;
+            transform: translateX(5px);
+        }
+
+        .alert-high { border-left-color: #f56565; }
+        .alert-critical { border-left-color: #e53e3e; background: #feb2b2; }
+        .alert-medium { border-left-color: #ed8936; background: #fef5e7; }
+
+        .alert-title {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .alert-meta {
+            display: flex;
+            justify-content: between;
+            gap: 15px;
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .trend-chart {
+            height: 200px;
+            background: linear-gradient(45deg, #e6fffa, #b2f5ea);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d3748;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-line {
+            position: absolute;
+            width: 80%;
+            height: 2px;
+            background: #4299e1;
+            top: 60%;
+            left: 10%;
+            border-radius: 2px;
+        }
+
+        .chart-line::before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #4299e1;
+            border-radius: 50%;
+            right: -4px;
+            top: -3px;
+            animation: movePoint 3s ease-in-out infinite;
+        }
+
+        @keyframes movePoint {
+            0%, 100% { right: -4px; }
+            50% { right: 80%; }
+        }
+
+        .action-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .action-item {
+            background: #f0fff4;
+            border-left: 3px solid #48bb78;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 0 6px 6px 0;
+            font-size: 14px;
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .live-updates {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2d3748;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 300px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .update-item {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #4a5568;
+        }
+
+        .update-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .timestamp {
+            color: #a0aec0;
+            font-size: 11px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Agentic Vaping Prevention System</h1>
+        <div class="status-indicator">
+            <span id="status-dot">●</span>
+            <span id="status-text">AUTONOMOUS MONITORING ACTIVE</span>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- System Monitoring Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon monitoring-icon">📊</div>
+                <h3>System Monitoring</h3>
+            </div>
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-value" id="uptime">24h 17m</div>
+                    <div class="metric-label">System Uptime</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="data-points">1,247</div>
+                    <div class="metric-label">Data Points Analyzed</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="accuracy">94%</div>
+                    <div class="metric-label">Detection Accuracy</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="response-time">0.8s</div>
+                    <div class="metric-label">Avg Response Time</div>
+                </div>
+            </div>
+            <div class="control-panel">
+                <button class="btn btn-success" onclick="toggleMonitoring()">
+                    <span id="monitor-btn-text">Stop Monitoring</span>
+                </button>
+                <button class="btn btn-primary" onclick="refreshData()">Refresh Data</button>
+            </div>
+        </div>
+
+        <!-- Active Alerts Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon alert-icon">🚨</div>
+                <h3>Active Alerts</h3>
+            </div>
+            <div id="alerts-container">
+                <div class="alert-item alert-critical">
+                    <div class="alert-title">CRITICAL: Product Shift Detected</div>
+                    <div class="alert-meta">
+                        <span>Confidence: 96%</span>
+                        <span class="timestamp">2 minutes ago</span>
+                    </div>
+                </div>
+                <div class="alert-item alert-high">
+                    <div class="alert-title">HIGH: Usage Spike in Age Group 13-15</div>
+                    <div class="alert-meta">
+                        <span>Confidence: 89%</span>
+                        <span class="timestamp">8 minutes ago</span>
+                    </div>
+                </div>
+                <div class="alert-item alert-medium">
+                    <div class="alert-title">MEDIUM: Location Pattern Change</div>
+                    <div class="alert-meta">
+                        <span>Confidence: 78%</span>
+                        <span class="timestamp">15 minutes ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trend Analysis Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon trend-icon">📈</div>
+                <h3>Trend Analysis</h3>
+            </div>
+            <div class="trend-chart">
+                <div class="chart-line"></div>
+                <div style="text-align: center; z-index: 1;">
+                    <h4>Disposable → Refillable Shift</h4>
+                    <p style="color: #718096; margin-top: 10px;">22% increase detected</p>
+                </div>
+            </div>
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-value">+22%</div>
+                    <div class="metric-label">Refillable Pods</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">-15%</div>
+                    <div class="metric-label">Disposable Vapes</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Autonomous Actions Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon action-icon">🤖</div>
+                <h3>Autonomous Actions Taken</h3>
+            </div>
+            <div class="action-list">
+                <div class="action-item">
+                    ✅ Generated updated educational materials for refillable pod trends
+                </div>
+                <div class="action-item">
+                    ✅ Created parent notifications for affected demographics
+                </div>
+                <div class="action-item">
+                    ✅ Updated conversation guides for age groups 13-15
+                </div>
+                <div class="action-item">
+                    ✅ Scheduled stakeholder meeting for tomorrow 9 AM
+                </div>
+                <div class="action-item">
+                    ✅ Generated policy brief for school administrators
+                </div>
+                <div class="action-item">
+                    ✅ Initiated bathroom monitoring protocol updates
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Metrics Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon trend-icon">⚡</div>
+                <h3>Real-time Metrics</h3>
+            </div>
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-value" id="alerts-today">12</div>
+                    <div class="metric-label">Alerts Today</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="actions-executed">47</div>
+                    <div class="metric-label">Actions Executed</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="interventions">8</div>
+                    <div class="metric-label">Active Interventions</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value" id="stakeholders">23</div>
+                    <div class="metric-label">Stakeholders Notified</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Intelligence Card -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon monitoring-icon">🧠</div>
+                <h3>AI Decision Making</h3>
+            </div>
+            <p style="margin-bottom: 15px; color: #718096;">
+                The system uses advanced AI to make autonomous decisions based on trend analysis and threshold monitoring.
+            </p>
+            <div style="background: #f7fafc; padding: 15px; border-radius: 8px; font-size: 14px;">
+                <strong>Current Decision Logic:</strong><br>
+                • Product shift >15% → Generate educational materials<br>
+                • Usage spike >20% → Initiate immediate interventions<br>
+                • Critical alerts → Auto-notify all stakeholders<br>
+                • Confidence >85% → Execute autonomous actions
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Updates Panel -->
+    <div class="live-updates" id="live-updates">
+        <h4 style="margin-bottom: 10px;">🔴 Live Updates</h4>
+        <div class="update-item">
+            <div>Alert processed: Product shift detected</div>
+            <div class="timestamp">Just now</div>
+        </div>
+        <div class="update-item">
+            <div>Educational materials auto-generated</div>
+            <div class="timestamp">30 seconds ago</div>
+        </div>
+        <div class="update-item">
+            <div>Stakeholders notified automatically</div>
+            <div class="timestamp">1 minute ago</div>
+        </div>
+    </div>
+
+    <script>
+        let monitoringActive = true;
+        let alertCount = 12;
+        let actionCount = 47;
+        let dataPoints = 1247;
+
+        function updateMetrics() {
+            if (monitoringActive) {
+                // Simulate real-time updates
+                dataPoints += Math.floor(Math.random() * 3) + 1;
+                document.getElementById('data-points').textContent = dataPoints.toLocaleString();
+                
+                // Occasionally add alerts and actions
+                if (Math.random() < 0.1) {
+                    alertCount++;
+                    document.getElementById('alerts-today').textContent = alertCount;
+                    
+                    actionCount += Math.floor(Math.random() * 3) + 1;
+                    document.getElementById('actions-executed').textContent = actionCount;
+                    
+                    addLiveUpdate();
+                }
+                
+                // Update uptime
+                const now = new Date();
+                const start = new Date(now.getTime() - (24 * 60 * 60 * 1000) + (17 * 60 * 1000));
+                const diff = now - start;
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById('uptime').textContent = `${hours}h ${minutes}m`;
+            }
+        }
+
+        function addLiveUpdate() {
+            const updates = [
+                "New trend detected: Vaping location shift",
+                "Autonomous action: Updated parent resources", 
+                "Alert processed: Usage spike in demographics",
+                "AI decision: Escalated to high priority",
+                "Educational content auto-generated",
+                "Policy brief sent to administrators"
+            ];
+            
+            const container = document.getElementById('live-updates');
+            const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+            
+            const updateItem = document.createElement('div');
+            updateItem.className = 'update-item';
+            updateItem.innerHTML = `
+                <div>${randomUpdate}</div>
+                <div class="timestamp">Just now</div>
+            `;
+            
+            container.insertBefore(updateItem, container.children[1]);
+            
+            // Keep only last 3 updates
+            while (container.children.length > 4) {
+                container.removeChild(container.lastChild);
+            }
+        }
+
+        function toggleMonitoring() {
+            monitoringActive = !monitoringActive;
+            const statusText = document.getElementById('status-text');
+            const statusDot = document.getElementById('status-dot');
+            const btnText = document.getElementById('monitor-btn-text');
+            
+            if (monitoringActive) {
+                statusText.textContent = 'AUTONOMOUS MONITORING ACTIVE';
+                statusDot.style.color = '#48bb78';
+                btnText.textContent = 'Stop Monitoring';
+            } else {
+                statusText.textContent = 'MONITORING PAUSED';
+                statusDot.style.color = '#ed8936';
+                btnText.textContent = 'Start Monitoring';
+            }
+        }
+
+        function refreshData() {
+            // Simulate data refresh
+            document.querySelector('.btn-primary').textContent = 'Refreshing...';
+            setTimeout(() => {
+                document.querySelector('.btn-primary').textContent = 'Refresh Data';
+                addLiveUpdate();
+            }, 1000);
+        }
+
+        // Update metrics every 5 seconds
+        setInterval(updateMetrics, 5000);
+        
+        // Add live update every 10-30 seconds
+        setInterval(() => {
+            if (monitoringActive && Math.random() < 0.7) {
+                addLiveUpdate();
+            }
+        }, Math.random() * 20000 + 10000);
+
+        // Initialize
+        updateMetrics();
+    </script>
+</body>
+</html>
